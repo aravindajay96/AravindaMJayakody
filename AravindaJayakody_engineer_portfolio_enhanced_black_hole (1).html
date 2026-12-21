@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aravinda M. Jayakody | Electronic Engineer</title>
+<meta name="description" content="Portfolio of an electronic engineer. Fall into the black hole to visit time line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f4efe6;--dim:#a9a094;--amber:#ffb15c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:var(--ink);font:400 16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid rgba(255,255,255,.28);padding:.6rem 1.1rem;border-radius:2px;transition:background .2s,color .2s,border-color .2s}
+button:hover{border-color:var(--amber);color:var(--amber)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.hole,.sysui{transition:opacity .5s,visibility .5s}
+body:not([data-mode=hole]) .hole,body:not([data-mode=sys]) .sysui{opacity:0;visibility:hidden;pointer-events:none}
+#intro{position:fixed;z-index:2;left:5vw;bottom:7vh;max-width:34rem}
+#intro h1{font:400 clamp(3rem,7vw,6rem)/.95 'Instrument Serif',Georgia,serif;letter-spacing:-.01em}
+#intro p{margin:1rem 0 1.6rem;color:var(--dim);max-width:28rem}
+#enter{border-color:var(--amber);color:var(--amber)}
+#enter:hover{background:var(--amber);color:#000}
+#intro p.hint{margin:1rem 0 0;font-size:.85rem}
+#soc{position:fixed;z-index:4;top:1.1rem;right:1.4rem;display:flex;gap:1.4rem}
+#soc a{color:var(--dim);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.2)}
+#soc a:hover{color:var(--ink);border-color:var(--amber)}
+#back{position:fixed;z-index:4;top:.9rem;left:1.2rem}
+
+/* Space-time Timeline Overlay (replaces planets when data-mode="sys") */
+#timeline{position:fixed;inset:0;z-index:2;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;padding:5rem 6vw 6rem;scrollbar-width:thin;scrollbar-color:rgba(255,177,92,.35) transparent}
+#timeline::-webkit-scrollbar{height:6px;width:6px}
+#timeline::-webkit-scrollbar-thumb{background:rgba(255,177,92,.35);border-radius:3px}
+#timeline::-webkit-scrollbar-track{background:transparent}
+.tl-track{position:relative;display:flex;align-items:center;flex:0 0 auto;width:max-content;min-width:100%;padding:0 4vw;margin:0 auto;justify-content:space-between;gap:clamp(2rem,4vw,4.5rem)}
+.tl-spine{position:absolute;left:0;right:0;width:100%;top:50%;height:2px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(255,177,92,0) 0%,rgba(255,177,92,.65) 12%,rgba(255,244,225,.95) 50%,rgba(255,177,92,.65) 88%,rgba(255,177,92,0) 100%);box-shadow:0 0 18px rgba(255,177,92,.55),0 0 42px rgba(255,177,92,.22);pointer-events:none}
+.tl-item{position:relative;flex:0 0 16.5rem;width:16.5rem;display:flex;flex-direction:column;align-items:center;cursor:pointer;outline:0}
+.tl-item:focus-visible .tl-card{outline:2px solid var(--amber);outline-offset:3px}
+.tl-node{position:relative;z-index:2;width:16px;height:16px;border-radius:50%;background:hsl(var(--h),var(--s),62%);border:2px solid #fff;box-shadow:0 0 12px hsla(var(--h),var(--s),65%,.85),0 0 26px hsla(var(--h),var(--s),60%,.45);transition:transform .3s ease,box-shadow .3s ease}
+.tl-item:hover .tl-node,.tl-item.active .tl-node{transform:scale(1.45);box-shadow:0 0 16px hsla(var(--h),var(--s),75%,1),0 0 36px hsla(var(--h),var(--s),65%,.8)}
+.tl-stem{position:absolute;left:50%;width:1px;height:2.4rem;transform:translateX(-50%);background:linear-gradient(to bottom,rgba(255,255,255,.55),rgba(255,177,92,.2));transition:background .3s ease}
+.tl-card{position:absolute;left:50%;width:100%;padding:1rem 1.15rem;background:rgba(10,8,6,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:4px;transform:translateX(-50%);transition:border-color .3s ease,transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,background .3s ease}
+.tl-item:hover .tl-card,.tl-item.active .tl-card{border-color:hsla(var(--h),var(--s),68%,.85);background:rgba(16,12,8,.86);box-shadow:0 0 24px hsla(var(--h),var(--s),55%,.22),0 10px 30px rgba(0,0,0,.55)}
+.tl-item.up .tl-stem{bottom:50%;margin-bottom:8px;background:linear-gradient(to top,rgba(255,255,255,.55),rgba(255,177,92,.15))}
+.tl-item.up .tl-card{bottom:calc(50% + 2.4rem + 8px)}
+.tl-item.up:hover .tl-card,.tl-item.up.active .tl-card{transform:translateX(-50%) translateY(-4px)}
+.tl-item.down .tl-stem{top:50%;margin-top:8px}
+.tl-item.down .tl-card{top:calc(50% + 2.4rem + 8px)}
+.tl-item.down:hover .tl-card,.tl-item.down.active .tl-card{transform:translateX(-50%) translateY(4px)}
+.tl-era{display:inline-block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:.35rem;border:1px solid rgba(255,177,92,.35);padding:.1rem .45rem;border-radius:2px}
+.tl-card h3{font:400 1.45rem/1.1 'Instrument Serif',Georgia,serif;color:var(--ink);margin-bottom:.3rem}
+.tl-card p{font-size:.86rem;line-height:1.45;color:var(--dim)}
+
+#panel{position:fixed;z-index:3;top:0;right:0;height:100%;width:min(26rem,100%);padding:4.6rem 2rem 2rem;background:rgba(6,5,4,.9);backdrop-filter:blur(10px);border-left:1px solid rgba(255,255,255,.12);transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);overflow:auto;outline:0}
+#panel.on{transform:none}
+#x{position:absolute;top:.9rem;left:1.2rem;padding:.35rem .8rem}
+#panel h2{font:400 2.6rem/1 'Instrument Serif',Georgia,serif}
+#panel .tg{color:var(--amber);margin:.6rem 0 1.2rem}
+#panel .tx{max-width:34rem}
+#panel ul{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;padding:0;margin:1.4rem 0}
+#panel li{font-size:.85rem;border:1px solid rgba(255,255,255,.22);padding:.2rem .6rem;border-radius:2px;color:var(--dim)}
+#lnk{display:inline-block;border:1px solid var(--amber);color:var(--amber);padding:.55rem 1.1rem;text-decoration:none;border-radius:2px}
+#lnk:hover{background:var(--amber);color:#000}
+@media(max-width:700px){
+ #intro{left:0;right:0;bottom:5vh;text-align:center;padding:0 1.4rem;margin:auto}
+ #intro p{margin-left:auto;margin-right:auto}
+ #panel{top:auto;bottom:0;height:auto;max-height:62vh;width:100%;transform:translateY(100%);border-left:0;border-top:1px solid rgba(255,255,255,.12);padding-top:3.8rem}
+ #panel h2{font-size:2.1rem}
+ #soc{gap:1rem;font-size:.9rem}
+ #timeline{overflow-x:hidden;overflow-y:auto;align-items:flex-start;padding:4.8rem 1.4rem 6.5rem}
+ .tl-track{flex-direction:column;width:100%;min-width:100%;padding:1rem 0 1rem 2rem;gap:1.5rem;align-items:stretch}
+ .tl-spine{left:7px;right:auto;top:0;bottom:0;width:2px;height:auto;transform:none;background:linear-gradient(180deg,rgba(255,177,92,0) 0%,rgba(255,177,92,.65) 10%,rgba(255,244,225,.95) 50%,rgba(255,177,92,.65) 90%,rgba(255,177,92,0) 100%)}
+ .tl-item{flex:none;width:auto;max-width:none;min-width:0;align-items:flex-start}
+ .tl-node{position:absolute;left:-2rem;top:1.3rem;margin-left:0}
+ .tl-stem{display:none}
+ .tl-card,.tl-item.up .tl-card,.tl-item.down .tl-card{position:relative;left:auto;top:auto;bottom:auto;transform:none;width:100%}
+ .tl-item.up:hover .tl-card,.tl-item.up.active .tl-card,.tl-item.down:hover .tl-card,.tl-item.down.active .tl-card{transform:translateX(4px)}
+}
+</style>
+</head>
+<body data-mode="hole">
+<canvas id="c" aria-hidden="true"></canvas>
+
+<header id="intro" class="hole">
+  <h1 id="nm">Aravinda M. Jayakody</h1>
+  <p>Electronic Engineer/ Resarcher/ Farmer - Who curies about universe.</p>
+  <button id="enter">Enter the black hole</button>
+  <p class="hint" id="hint"></p>
+</header>
+
+<nav id="soc" aria-label="Profiles">
+  <a id="li" href="https://www.linkedin.com/in/aravinda-m-jayakody" target="_blank" rel="noopener">LinkedIn</a>
+  <a id="rg" href="https://www.researchgate.net/profile/Aravinda-M-Jayakody" target="_blank" rel="noopener">ResearchGate</a>
+  <a id="gh" href="#" target="_blank" rel="noopener" hidden>GitHub</a>
+</nav>
+
+<button id="back" class="sysui">Back to the black hole</button>
+<section id="timeline" class="sysui" aria-label="Project timeline">
+  <div class="tl-track" id="tl-track">
+    <div class="tl-spine" aria-hidden="true"></div>
+  </div>
+</section>
+
+<aside id="panel" tabindex="-1" aria-live="polite">
+  <button id="x" aria-label="Close project details">Close</button>
+  <h2></h2><p class="tg"></p><p class="tx"></p><ul></ul>
+  <a id="lnk" target="_blank" rel="noopener" hidden>View project</a>
+</aside>
+
+<script>
+(()=>{
+/* ---- Edit these ---- */
+const CFG={
+  name:'Aravinda M. Jayakody',
+  linkedin:'https://www.linkedin.com/in/aravinda-m-jayakody',
+  researchgate:'https://www.researchgate.net/profile/Aravinda-M-Jayakody',
+  github:'https://github.com/aravindajay96'
+};
+/* h/s = node colour, era = timeline period badge, lane = 'top' (academic & career, above the line) or 'bottom' (projects, below the line), href = optional link to the full project page */
+const WORKS=[
+ {n:'B.Sc. (Hons) Applied Sciences',era:'Nov 2017 — May 2022',t:'University of Sri Jayewardenepura — Electronics & Embedded Systems',
+  d:'Graduated with Second Class (Lower Division), GPA 3.23, from the Department of Physics, Faculty of Applied Sciences. Specialized in Electronics and Embedded Systems with coursework in IoT, Robotics, Embedded Machine Learning, SoC, and PLCs.',
+  tags:['Education','GPA 3.23','Electronics & Embedded','USJP'],h:210,s:55,lane:'top',href:''},
+ {n:'Automated Aquaponic System',era:'Mar 2020 — Jun 2020',t:'Design group project & journal publication (2021)',
+  d:'Designed a sustainable automated aquaponic system tailored for highly urbanized areas in Sri Lanka. Published in the Journal of Research Technology and Engineering, Vol. 2, Issue 3, pp. 69–77 (2021).',
+  tags:['Design Project','Publication','Aquaponics','Automation'],h:150,s:55,lane:'bottom',href:''},
+ {n:'Electronic Engineer · Talking Trees',era:'Nov 2021 — Nov 2024',t:'Team Lead, R&D Unit — Insharp Technologies (Pvt) Ltd',
+  d:'Led the "Talking Trees" cloud-based farming automation R&D unit in Maharagama, building a platform aimed at fertilizer-free farming and human–tree communication. Joined as Intern Electronic Engineer (Nov 2021), promoted to Associate Electronic Engineer (May 2023), and Electrical Engineer (May 2023).',
+  tags:['Experience','Team Lead','R&D','Smart Farming'],h:128,s:58,lane:'top',href:''},
+ {n:'Mimosa Pudica Bio-Signals',era:'Nov 2021 — Jun 2022',t:'Undergraduate final-year research & symposium paper (2022)',
+  d:'Investigated electric signal generation and propagation in the Mimosa pudica plant under varying environmental light conditions. Presented at the 8th Undergraduate Symposium UNI-IN ALLIANCE 2022 (p. 119).',
+  tags:['Research','Publication','Bio-Signals','Light Variation'],h:42,s:75,lane:'bottom',href:''},
+ {n:'Off-Grid Solar Power System',era:'Jun 2022 — Sep 2022',t:'Industrial project for Insharp Technologies office premises',
+  d:'Designed and implemented an off-grid solar power system to supply reliable renewable energy for Insharp Technologies’ office premises in Maharagama.',
+  tags:['Industrial Project','Solar Energy','Renewable Power'],h:32,s:85,lane:'bottom',href:''},
+ {n:'M.Sc. in Applied Electronics',era:'Jan 2023 — Jan 2025',t:'University of Colombo — Merit Pass (GPA 3.90)',
+  d:'Completed M.Sc. in Applied Electronics at the Department of Physics, Faculty of Science, University of Colombo. Achieved A+ in Sensors & Data Acquisition, Computational Lab, and the Embedded Systems Project.',
+  tags:['Education','Merit Pass','GPA 3.90','UOC'],h:255,s:55,lane:'top',href:''},
+ {n:'ITAS Greenhouse System',era:'Sep 2023 — Mar 2024',t:'IoT Agriculture Solution — Industrial Project',
+  d:'Developed a small-scale greenhouse monitoring and controlling system leveraging IoT sensors and automated climate control for precision agriculture.',
+  tags:['IoT','Greenhouse','Precision Agriculture','Control Systems'],h:185,s:62,lane:'bottom',href:''},
+ {n:'HiPlant Environmental Monitor',era:'Apr 2024 — Jul 2024',t:'M.Sc. Instrumentation Lab Project',
+  d:'Built an embedded monitoring device to measure and log environmental conditions surrounding plants for real-time agricultural analysis.',
+  tags:['Instrumentation','M.Sc. Project','Sensors','Data Logging'],h:95,s:55,lane:'bottom',href:''},
+ {n:'HydroRover Autonomous Vehicle',era:'Jul 2024 — Nov 2024',t:'Autonomous surface vehicle with underwater salinity probe',
+  d:'M.Sc. Embedded Systems Project (Grade A+). Engineered an autonomous surface vehicle equipped with an underwater probe for automated water salinity profiling.',
+  tags:['Embedded Systems','ASV','Salinity Profiling','Grade A+'],h:198,s:70,lane:'bottom',href:''},
+ {n:'Temporary Demonstrator',era:'Mar 2025 — Mar 2026',t:'Dept. of Electrotechnology, WUSL, Kuliyapitiya',
+  d:'Delivering practical sessions in Applied Electricity, High Voltage, Microcontroller-Based Design, Electrical Machines & Drives, and Electrical Installation. Guiding undergraduates in experiments, lab safety, and technical reporting.',
+  tags:['Teaching','Microcontrollers','High Voltage'],h:18,s:72,lane:'top',href:''},
+ {n:'Electronic Engineer · Surge Robotics',era:'Present',t:'Client product development — hardware, firmware & PCB design',
+  d:'Electronic Engineer at Surge Robotics, focused on product development for clients. Projects include wearable IoT devices, vision-based quality-checking devices for garment production, and a robotic-hand-based 3D printer. Day-to-day work covers firmware development, reverse engineering of existing products, and PCB design across several products.',
+  tags:['Experience','Product Development','Firmware','PCB Design','IoT'],h:330,s:65,lane:'top',href:''}
+];
+/* -------------------- */
+const $=s=>document.querySelector(s),TAU=Math.PI*2,rnd=Math.random;
+const cv=$('#c'),g=cv.getContext('2d'),body=document.body,panel=$('#panel'),lnk=$('#lnk'),tlEl=$('#timeline'),tlTrack=$('#tl-track');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,DUR=reduce?.7:4.2;
+let W,H,T=0,mode='hole',wt=0,dir=0,mx=0,my=0,tx=0,ty=0,sel=-1,stars=[],parts=[];
+let hx=0,hy=0,vx=0,vy=0,roll=0,z=1,zt=1,drag=null,lastDrag=0,ptr={x:0,y:0,vx:0,vy:0,t:0,on:false,down:false};
+let nebula=null;
+const mini=()=>Math.min(W,H);
+
+$('#nm').textContent=CFG.name;document.title=CFG.name+' | Electronic Engineer';
+$('#li').href=CFG.linkedin;$('#rg').href=CFG.researchgate;
+if(CFG.github){$('#gh').href=CFG.github;$('#gh').hidden=false}
+$('#hint').textContent='To discover my timeline, fall into the black hole.';
+WORKS.forEach((w,i)=>{
+ const item=document.createElement('article');
+ item.className=`tl-item ${w.lane==='bottom'?'down':'up'}`;
+ item.style.setProperty('--h',w.h);
+ item.style.setProperty('--s',w.s+'%');
+ item.tabIndex=0;
+ item.setAttribute('role','button');
+ item.setAttribute('aria-label',`${w.era}: ${w.n}`);
+ item.innerHTML=`
+  <div class="tl-stem" aria-hidden="true"></div>
+  <div class="tl-node" aria-hidden="true"></div>
+  <div class="tl-card">
+   <span class="tl-era">${w.era}</span>
+   <h3>${w.n}</h3>
+   <p>${w.t}</p>
+  </div>`;
+ item.onclick=()=>open(i);
+ item.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}};
+ tlTrack.append(item);
+});
+
+/* Pre-render a faint warm-amber / cool-indigo deep-space nebula offscreen */
+function buildNebula(){
+ if(!W||!H){nebula=null;return}
+ const nc=document.createElement('canvas');
+ nc.width=W;nc.height=H;
+ const ng=nc.getContext('2d');
+ ng.fillStyle='#000';ng.fillRect(0,0,W,H);
+
+ const g1=ng.createRadialGradient(W*.22,H*.28,0,W*.22,H*.28,Math.max(W,H)*.65);
+ g1.addColorStop(0,'rgba(24,30,58,.24)');
+ g1.addColorStop(.5,'rgba(12,16,34,.11)');
+ g1.addColorStop(1,'rgba(0,0,0,0)');
+ ng.fillStyle=g1;ng.fillRect(0,0,W,H);
+
+ const g2=ng.createRadialGradient(W*.78,H*.72,0,W*.78,H*.72,Math.max(W,H)*.6);
+ g2.addColorStop(0,'rgba(56,28,12,.22)');
+ g2.addColorStop(.5,'rgba(28,12,5,.09)');
+ g2.addColorStop(1,'rgba(0,0,0,0)');
+ ng.fillStyle=g2;ng.fillRect(0,0,W,H);
+
+ const g3=ng.createRadialGradient(W*.52,H*.45,0,W*.52,H*.45,Math.max(W,H)*.45);
+ g3.addColorStop(0,'rgba(44,24,14,.16)');
+ g3.addColorStop(1,'rgba(0,0,0,0)');
+ ng.fillStyle=g3;ng.fillRect(0,0,W,H);
+
+ nebula=nc;
+}
+
+/* Map radial factor k (0 = inner edge, 1 = outer edge) to blackbody disk color */
+function diskColor(k,hot){
+ if(hot||k<.12){
+  // White-hot inner edge
+  return `hsl(${42-k*40},100%,${92-k*40}%)`;
+ }
+ if(k<.45){
+  // Bright gold / amber
+  const t=(k-.12)/.33;
+  return `hsl(${38-t*16},100%,${78-t*22}%)`;
+ }
+ // Deep orange / crimson outer edge
+ const t=(k-.45)/.55;
+ return `hsl(${22-t*18},${98-t*14}%,${54-t*30}%)`;
+}
+
+function init(){
+ const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+ buildNebula();
+ const rm=Math.hypot(W,H)*.6;
+ stars=Array.from({length:Math.round(Math.PI*rm*rm/2400)},()=>spawn({s:rnd()*1.3+.4,p:rnd()*TAU,o:0},W/2,H*.45,rm));
+ // ~1600 particles for the streaked relativistic accretion disk (slowed ~40% for calm majesty)
+ parts=Array.from({length:1600},()=>{
+  const k=Math.pow(rnd(),1.85),th=rnd()*TAU;
+  const hot=k<.16&&rnd()<.45;
+  return{
+   k,th,
+   w:.78/Math.pow(1.38+k*3.5,1.5),
+   len:.08+(1-k)*.24+rnd()*.08, // Angular streak length (longer near center)
+   lw:(hot?.9:1.1)+rnd()*(1-k*.4)*2.2,
+   a:(hot?.72:.28)+rnd()*(hot?.28:.46),
+   c:diskColor(k,hot),
+   lens:rnd()<.68 // Subset of streaks visible in top/bottom lensed arches
+  };
+ });
+}
+
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hc=sc=>({cx:W/2+hx+mx*16*sc,cy:H*(W<700?.38:.45)+hy+my*10*sc,R:Math.min(W*.12,H*.14)*sc*z,tl:cl(.2+.05*my-vy*.0003,.1,.55)});
+
+function spawn(s,cx,cy,rm){
+ const a=rnd()*TAU,r=rm*Math.sqrt(rnd());
+ s.x=cx+Math.cos(a)*r;s.y=cy+Math.sin(a)*r;s.f=rnd();s.vx=s.vy=0;return s;
+}
+
+/* Stars circle the hole faster the closer they are, and some spiral in and get swallowed.
+   The pointer can also push them (hover) or grab and carry them (press and drag). */
+function orbit(dt,cx,cy,R){
+ const rm=Math.hypot(W,H)*.6,sp=reduce?.25:1;
+ const act=ptr.on&&!drag&&mode!=='warp',rr=mini()*(ptr.down?.2:.12),rr2=rr*rr,dmp=Math.pow(.3,dt);
+ for(const s of stars){
+  const dx=s.x-cx,dy=s.y-cy;let r=Math.hypot(dx,dy)||1,om=.004,vr=0;
+  if(r>rm*1.3){spawn(s,cx,cy,rm);continue}
+  if(R){
+   if(r<R*1.08){spawn(s,cx,cy,rm);continue}
+   const q=Math.max(r,R*1.5);
+   om=.21*sp*Math.pow(R*3/q,1.5);vr=-s.f*2.4*sp*Math.pow(R*3/q,2);
+  }
+  const a=Math.atan2(dy,dx)+om*dt;r=Math.max(r+vr*dt,1);
+  s.x=cx+Math.cos(a)*r;s.y=cy+Math.sin(a)*r;s.o=om;
+  if(act){
+   const px=s.x-ptr.x,py=s.y-ptr.y,d2=px*px+py*py;
+   if(d2<rr2){
+    const d=Math.sqrt(d2)||1,f=1-d/rr;
+    if(ptr.down){const k=f*dt;s.vx+=((ptr.vx-s.vx)*7-px*5)*k;s.vy+=((ptr.vy-s.vy)*7-py*5)*k}
+    else{const k=f*f*dt;s.vx+=((ptr.vx-s.vx)*5+px/d*350)*k;s.vy+=((ptr.vy-s.vy)*5+py/d*350)*k}
+   }
+  }
+  s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=dmp;s.vy*=dmp;
+ }
+}
+
+function drawStars(cx,cy,B,w){
+ const st=w>.03,f=1+w*w*7.5;
+ g.strokeStyle=g.fillStyle='#fff';
+ if(st){g.globalAlpha=.55+.25*w;g.lineWidth=1+w*.9;g.beginPath()}
+ for(const s of stars){
+  let dx=s.x-cx,dy=s.y-cy;const r=Math.hypot(dx,dy)||1,ux=dx/r,uy=dy/r;
+  if(B){const k=1+.38*B*B/Math.max(r,B)/r;dx*=k;dy*=k}
+  if(st){const f1=f/(1+w*1.1);g.moveTo(cx+dx*f1,cy+dy*f1);g.lineTo(cx+dx*f,cy+dy*f);continue}
+  const x=cx+dx,y=cy+dy;
+  if(x<-20||x>W+20||y<-20||y>H+20)continue;
+  const al=.3+.5*(.5+.5*Math.sin(T*1.0+s.p));
+  if(B&&r<B*2.2){
+   const L=Math.min(18,s.o*r*.1);
+   g.globalAlpha=al*cl((r-B*.55)/(B*.45),0,1);g.strokeStyle='#ffd69a';g.lineWidth=1.2;
+   g.beginPath();g.moveTo(x+uy*L,y-ux*L);g.lineTo(x,y);g.stroke();
+  }else{
+   g.globalAlpha=al;g.fillRect(x,y,s.s,s.s);
+   if(s.vx*s.vx+s.vy*s.vy>900){
+    g.globalAlpha=Math.min(.8,al+.2);g.strokeStyle='#fff';g.lineWidth=1;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x-s.vx*.05,y-s.vy*.05);g.stroke();
+   }
+  }
+ }
+ if(st)g.stroke();g.globalAlpha=1;
+}
+
+/* Draw the cinematic Gargantua-style black hole */
+function hole(sc,w,dt){
+ const {cx,cy,R,tl}=hc(sc);
+ const sp=reduce?.25:1;
+ drawStars(cx,cy,R*2,w);
+
+ g.save();
+ g.translate(cx,cy);
+ g.rotate(roll);
+
+ // Advance accretion disk particles once per frame
+ if(dt>0){
+  for(const p of parts)p.th+=p.w*dt*sp;
+ }
+
+ // 1. Outer ambient disk glow (flattened ellipse)
+ g.save();
+ g.scale(1,tl*1.55);
+ g.globalCompositeOperation='lighter';
+ const gr=g.createRadialGradient(0,0,R*1.15,0,0,R*5.8);
+ gr.addColorStop(0,'rgba(255,180,90,.48)');
+ gr.addColorStop(.28,'rgba(235,105,30,.22)');
+ gr.addColorStop(.6,'rgba(120,28,8,.08)');
+ gr.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,R*5.8,0,TAU);g.fill();
+ g.restore();
+
+ // 2. Gravitational lensing halo arches (behind event horizon)
+ g.save();
+ g.globalCompositeOperation='lighter';
+ // Smooth upper lensed arch glow
+ const topG=g.createRadialGradient(0,-R*.08,R*.98,0,-R*.08,R*1.92);
+ topG.addColorStop(0,'rgba(255,244,218,.52)');
+ topG.addColorStop(.22,'rgba(255,172,78,.34)');
+ topG.addColorStop(.52,'rgba(195,70,22,.12)');
+ topG.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=topG;
+ g.beginPath();g.arc(0,-R*.08,R*1.92,Math.PI,TAU);g.fill();
+
+ // Smooth lower lensed arch glow (subtle)
+ const botG=g.createRadialGradient(0,R*.08,R*.98,0,R*.08,R*1.7);
+ botG.addColorStop(0,'rgba(255,225,180,.28)');
+ botG.addColorStop(.28,'rgba(220,115,42,.15)');
+ botG.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=botG;
+ g.beginPath();g.arc(0,R*.08,R*1.7,0,Math.PI);g.fill();
+ g.restore();
+
+ // Helper to draw stretched orbital streaks for back or front disk
+ const drawDisk=back=>{
+  g.globalCompositeOperation='lighter';
+  g.lineCap='round';
+  for(const p of parts){
+   const sn=Math.sin(p.th);
+   if((sn<0)!==back)continue;
+   const r=R*(1.38+p.k*3.5);
+   const cs=Math.cos(p.th);
+   // Relativistic Doppler beaming: brighter on approaching left side (cs < 0)
+   const dop=.56-.44*cs;
+   const th1=p.th-p.len;
+   const x0=r*cs,y0=r*sn*tl;
+   const x1=r*Math.cos(th1),y1=r*Math.sin(th1)*tl;
+
+   g.strokeStyle=p.c;
+   g.lineWidth=p.lw*(1+sc*.08);
+   g.globalAlpha=p.a*dop;
+   g.beginPath();g.moveTo(x1,y1);g.lineTo(x0,y0);g.stroke();
+
+   // Lensed upper & lower streaks for back-side particles
+   if(back&&p.lens){
+    const rr=R*1.06+(r-R*1.38)*.17;
+    const as0=Math.abs(sn),as1=Math.abs(Math.sin(th1));
+    const lx0=rr*cs,ly0=rr*as0*.96;
+    const lx1=rr*Math.cos(th1),ly1=rr*as1*.96;
+
+    // Upper lensed arch
+    g.globalAlpha=p.a*dop*.82;
+    g.lineWidth=p.lw*.9;
+    g.beginPath();g.moveTo(lx1,-ly1);g.lineTo(lx0,-ly0);g.stroke();
+
+    // Lower lensed arch
+    g.globalAlpha=p.a*dop*.34;
+    g.lineWidth=p.lw*.75;
+    g.beginPath();g.moveTo(lx1,ly1);g.lineTo(lx0,ly0);g.stroke();
+   }
+  }
+  g.globalCompositeOperation='source-over';
+  g.globalAlpha=1;
+ };
+
+ // Draw back half of disk + lensed arches
+ drawDisk(true);
+
+ // 3. Faint animated inner heat-haze around event horizon (slower pulse)
+ g.save();
+ g.globalCompositeOperation='lighter';
+ const pulse=1+.04*Math.sin(T*1.6);
+ const haze=g.createRadialGradient(0,0,R*.92,0,0,R*1.32*pulse);
+ haze.addColorStop(0,'rgba(255,210,130,.38)');
+ haze.addColorStop(.4,'rgba(255,135,45,.14)');
+ haze.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=haze;g.beginPath();g.arc(0,0,R*1.32*pulse,0,TAU);g.fill();
+ g.restore();
+
+ // 4. Pure black event horizon shadow
+ g.fillStyle='#000';
+ g.beginPath();g.arc(0,0,R,0,TAU);g.fill();
+
+ // 5. Crisp multi-ring photon sphere with subtle relativistic Doppler beaming (slower shimmer)
+ g.save();
+ g.globalCompositeOperation='lighter';
+ const shimmer=.88+.12*Math.sin(T*2.4);
+ // Outer warm halo ring
+ g.strokeStyle='rgba(255,190,105,.55)';
+ g.lineWidth=Math.max(1.5,R*.032);
+ g.beginPath();g.arc(0,0,R*1.015,0,TAU);g.stroke();
+
+ // Crisp inner photon ring
+ g.strokeStyle=`rgba(255,244,216,${.82*shimmer})`;
+ g.lineWidth=Math.max(1,R*.016);
+ g.beginPath();g.arc(0,0,R*1.005,0,TAU);g.stroke();
+
+ // Doppler-beamed bright left arc (approaching side)
+ const dopArc=g.createLinearGradient(-R,0,R*.4,0);
+ dopArc.addColorStop(0,`rgba(255,252,240,${.95*shimmer})`);
+ dopArc.addColorStop(.5,'rgba(255,215,140,.42)');
+ dopArc.addColorStop(1,'rgba(255,140,50,0)');
+ g.strokeStyle=dopArc;
+ g.lineWidth=Math.max(2,R*.042);
+ g.beginPath();g.arc(0,0,R*1.008,Math.PI*.55,Math.PI*1.45);g.stroke();
+ g.restore();
+
+ // Draw front half of disk crossing in front of the black shadow
+ drawDisk(false);
+
+ g.restore();
+}
+
+/* Draw subtle radial chromatic bloom during warp transition */
+function drawWarpFX(w){
+ const intensity=Math.sin(w*Math.PI);
+ if(intensity<=.02)return;
+ g.save();
+ g.globalCompositeOperation='lighter';
+ const cx=W/2,cy=H*.48,maxR=Math.hypot(W,H)*.55;
+ // Subtle warm-amber inner tunnel glow
+ const wg=g.createRadialGradient(cx,cy,maxR*.08,cx,cy,maxR*.9);
+ wg.addColorStop(0,'rgba(255,215,150,0)');
+ wg.addColorStop(.55,`rgba(255,155,65,${intensity*.12})`);
+ wg.addColorStop(.85,`rgba(120,160,255,${intensity*.08})`);
+ wg.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=wg;g.fillRect(0,0,W,H);
+ g.restore();
+}
+
+let last=performance.now();
+function frame(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;T+=dt;
+ mx+=(tx-mx)*Math.min(1,dt*3);my+=(ty-my)*Math.min(1,dt*3);
+ if(mode!=='sys'){
+  if(drag){vx*=Math.pow(.02,dt);vy*=Math.pow(.02,dt)}
+  else{const k=1.3,c=1.5,gx=Math.sin(T*.19)*W*.016,gy=Math.cos(T*.15)*H*.013;
+   vx+=(-(hx-gx)*k-vx*c)*dt;vy+=(-(hy-gy)*k-vy*c)*dt;hx+=vx*dt;hy+=vy*dt}
+  hx=cl(hx,-W*.4,W*.4);hy=cl(hy,-H*.4,H*.4);
+  roll+=(cl(vx*.0007,-.6,.6)-roll)*Math.min(1,dt*4);
+  z+=(zt-z)*Math.min(1,dt*6);
+ }
+ if(mode==='warp'){wt+=dir*dt/DUR;
+  if(dir>0&&wt>=1){wt=1;mode='sys';body.dataset.mode='sys'}
+  else if(dir<0&&wt<=0){wt=0;mode='hole';body.dataset.mode='hole'}}
+ {const pd=Math.exp(-6*dt);ptr.vx*=pd;ptr.vy*=pd}
+ if(wt<.92){const h=hc(1);orbit(dt,h.cx,h.cy,h.R)}else orbit(dt,W/2,H*.5,0);
+
+ // Render precomputed deep-space nebula backdrop
+ g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ if(nebula&&nebula.width>0&&nebula.height>0)g.drawImage(nebula,0,0,W,H);
+ else{g.fillStyle='#000';g.fillRect(0,0,W,H)}
+
+ if(wt<.92){const w=mode==='warp'?wt/.92:0;hole(1+Math.pow(w,3)*16,w,dt)}
+ else{drawStars(W/2,H*.5,0,0)}
+
+ if(ptr.down&&ptr.on&&!drag){g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1;g.setLineDash([3,7]);
+  g.beginPath();g.arc(ptr.x,ptr.y,mini()*.2,0,TAU);g.stroke();g.setLineDash([])}
+
+ if(mode==='warp'){
+  drawWarpFX(wt);
+  const f=wt<.8?0:wt<.92?(wt-.8)/.12:Math.max(0,1-(wt-.92)/.08);
+  if(f>0){g.fillStyle=`rgba(255,244,225,${f})`;g.fillRect(0,0,W,H)}
+ }
+ requestAnimationFrame(frame);
+}
+
+const nearHole=(px,py)=>{const h=hc(1);return mode==='hole'&&Math.hypot(px-h.cx,py-h.cy)<h.R*3.2};
+
+function syncActive(){
+ tlTrack.querySelectorAll('.tl-item').forEach((el,idx)=>el.classList.toggle('active',idx===sel));
+}
+function go(d){
+ if(mode==='warp')return;close();drag=null;ptr.down=false;dir=d;mode='warp';body.dataset.mode='warp';
+ if(d<0){zt=1;hx=hy=vx=vy=0}
+}
+function open(i){
+ sel=i;const w=WORKS[i];
+ syncActive();
+ const node=tlTrack.querySelectorAll('.tl-item')[i];
+ if(node)node.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+ panel.querySelector('h2').textContent=w.n;panel.querySelector('.tg').textContent=w.t;
+ panel.querySelector('.tx').textContent=w.d;
+ panel.querySelector('ul').innerHTML=w.tags.map(t=>`<li>${t}</li>`).join('');
+ lnk.hidden=!w.href;if(w.href)lnk.href=w.href;
+ panel.classList.add('on');panel.focus({preventScroll:true});
+}
+function close(){sel=-1;syncActive();panel.classList.remove('on')}
+
+addEventListener('pointermove',e=>{
+ tx=e.clientX/W*2-1;ty=e.clientY/H*2-1;
+ if(ptr.t){const d=Math.max(8,e.timeStamp-ptr.t)/1000;
+  ptr.vx=cl(ptr.vx*.5+(e.clientX-ptr.x)/d*.5,-2500,2500);ptr.vy=cl(ptr.vy*.5+(e.clientY-ptr.y)/d*.5,-2500,2500)}
+ ptr.x=e.clientX;ptr.y=e.clientY;ptr.t=e.timeStamp;ptr.on=true;
+ if(drag){
+  const d=Math.max(1,e.timeStamp-drag.t)/1000,nx=e.clientX-drag.gx,ny=e.clientY-drag.gy;
+  vx=vx*.5+(nx-hx)/d*.5;vy=vy*.5+(ny-hy)/d*.5;hx=nx;hy=ny;drag.t=e.timeStamp;
+  drag.m=Math.max(drag.m,Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy));return;
+ }
+ cv.style.cursor=nearHole(e.clientX,e.clientY)?'grab':'default';
+});
+cv.addEventListener('pointerdown',e=>{
+ lastDrag=0;
+ if(nearHole(e.clientX,e.clientY)){
+  drag={gx:e.clientX-hx,gy:e.clientY-hy,t:e.timeStamp,sx:e.clientX,sy:e.clientY,m:0};
+  vx=vy=0;cv.style.cursor='grabbing';cv.setPointerCapture(e.pointerId);
+ }else if(mode==='hole'){
+  ptr.down=true;ptr.on=true;ptr.x=e.clientX;ptr.y=e.clientY;ptr.vx=ptr.vy=0;ptr.t=e.timeStamp;
+  cv.setPointerCapture(e.pointerId);
+ }
+});
+addEventListener('pointerup',e=>{ptr.down=false;if(e.pointerType==='touch')ptr.on=false;if(drag){lastDrag=drag.m;drag=null;cv.style.cursor='grab'}});
+addEventListener('pointercancel',()=>{drag=null;ptr.down=false;ptr.on=false});
+document.documentElement.addEventListener('mouseleave',()=>{ptr.on=false;ptr.down=false});
+cv.addEventListener('wheel',e=>{
+ if(mode!=='hole')return;e.preventDefault();
+ zt=cl(zt*Math.exp(-e.deltaY*.0012),.6,2.5);
+ if(zt>2.2)go(1);
+},{passive:false});
+tlEl.addEventListener('wheel',e=>{
+ if(mode!=='sys'||W<=700)return;
+ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();tlEl.scrollLeft+=e.deltaY}
+},{passive:false});
+cv.addEventListener('click',e=>{
+ if(mode==='hole'&&nearHole(e.clientX,e.clientY)&&lastDrag<6)go(1);
+ else if(mode==='sys')close();
+});
+$('#enter').onclick=()=>go(1);
+$('#back').onclick=()=>go(-1);
+$('#x').onclick=close;
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('resize',init);
+init();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
